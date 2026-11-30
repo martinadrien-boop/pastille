@@ -4,7 +4,7 @@ A small magnetic screen for the fridge that shows messages from a group of frien
 
 Everyone in the group writes from their phone. The pastille picks up the newest message and plays it with an animation, a sound and a GIF if there is one. When nothing is new, it shows the time, the weather, upcoming countdowns and the last few messages.
 
-![The case](boitier/apercu_boitier.png)
+![Pastille, rendered from the real 3D model](boitier/rendu_produit.jpg)
 
 > The app and server run in production. The firmware has only run in a desktop simulation so far and still needs testing on real hardware (see [Status](#status)).
 
