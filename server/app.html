@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pastille</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2f7bf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pastille">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Manrope:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#151517,#f3f3f5);--muted:light-dark(#6b6c72,#a2a3aa);--line:light-dark(#e4e5e8,#2c2d31);--door:light-dark(#eef0f2,#1c1d20);--field:light-dark(#f6f7f8,#1a1b1e);--c:#2f7bf6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px) 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{font-size:24px;line-height:1.15;margin:0;font-weight:700;flex:1;text-wrap:balance}
+.brand{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:19px;margin:28px 0 10px;font-weight:700}
+h3{font-size:16px;margin:18px 0 8px}
+.door{background:var(--door);border-radius:24px;padding:clamp(18px,6vw,40px) clamp(12px,4vw,30px);display:grid;place-items:center;position:sticky;top:0;z-index:5}
+.past{position:relative;width:100%;aspect-ratio:80.2/34.2;background:var(--c);border-radius:clamp(10px,3.2vw,20px);box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.14),0 20px 30px -16px rgba(0,0,0,.45);transition:background .35s}
+/* Boîtier ajusté à l'écran : la vitre (78,2 × 32,2 mm) couvre presque toute la face, liseré de couleur de 1 mm. */
+.glass{position:absolute;left:1.25%;right:1.25%;top:2.92%;bottom:2.92%;background:#000;border-radius:3.8%/9.3%;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+/* L'écran allumé (74,8 × 29,2 mm) est centré sous la vitre. */
+.screen{position:absolute;left:2.17%;right:2.17%;top:4.66%;bottom:4.66%;touch-action:none}
+.screen canvas{width:100%;height:100%;display:block}
+.sav{position:absolute;display:block;border-radius:50%;object-fit:cover;image-rendering:pixelated;pointer-events:none}
+.gbox{position:absolute;touch-action:none}
+.gbox img{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover;pointer-events:none}
+.gbox.edit{cursor:grab}
+.gbox .hdl{position:absolute;right:-10px;bottom:-10px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--c);cursor:nwse-resize;touch-action:none;display:none}
+.gbox.edit .hdl{display:block}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--muted);min-height:32px}
+.pvbar b{color:var(--ink)}
+.link{border:0;background:none;color:var(--c);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:32px}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0;text-align:center;min-height:1.5em}
+.tabs{display:flex;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:18px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label.l{display:block;font-weight:500;margin:16px 0 6px}
+input[type=text],input[type=time]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:48px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.me{display:flex;gap:10px;align-items:center}
+.me input{flex:1}
+.mycol{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+.emos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.emo{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:20px;cursor:pointer}
+.stick{display:flex;flex-wrap:wrap;gap:8px}
+.stk{width:60px;height:60px;border-radius:14px;border:1px solid var(--line);background:#000;padding:6px;cursor:pointer;display:grid;place-items:center}
+.stk img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.stk[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.stk.add{background:var(--field);color:var(--ink);font:inherit;font-size:12px;line-height:1.2;text-align:center}
+.avmine{border-radius:50%!important;padding:0!important;overflow:hidden}
+.avmine img{object-fit:cover}
+.gifsel{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--muted)}
+.gifsel img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#000;image-rendering:pixelated}
+.gifsel span{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1 1 80px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;line-height:1.2;padding:4px}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.anims{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.anims button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 2px;min-height:58px}
+.anims button b{font-size:20px;font-weight:400;line-height:1}
+.rainemo{display:flex;gap:10px;align-items:center;margin-top:10px}
+.rainemo input{flex:1}
+.rainemo .big{width:56px;height:56px;border-radius:14px;background:#000;display:grid;place-items:center;font-size:32px;flex:none}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--c);color:#fff;transition:background .35s}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.small{min-height:44px;padding:0 16px}
+.btn:disabled{opacity:.55;cursor:default}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.err{color:#d93025;font-size:14px;margin-top:8px;min-height:1em}
+.card{border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.card h2{margin-top:0}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.av.pic{background:#000!important}
+.who{font-weight:700}.msg{overflow-wrap:anywhere}
+.when{font-size:13px;color:var(--muted);white-space:nowrap}
+.empty{color:var(--muted);padding:14px 0}
+.thumb{display:block;height:56px;max-width:120px;margin-top:6px;border-radius:8px;background:#000;image-rendering:pixelated}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:10px}
+.sw{position:relative;aspect-ratio:1;width:100%;max-width:52px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);font:inherit;font-size:13px;font-weight:700;color:#fff}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sw:disabled{cursor:not-allowed;opacity:.35}
+.body-sw{display:flex;flex-wrap:wrap;gap:10px}
+.body-sw .sw{width:44px;max-width:44px}
+details{border:1px solid var(--line);border-radius:20px;padding:4px 18px 14px;margin-top:24px}
+summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
+.plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.plist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.plist .dot{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.plist .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist .st{font-size:13px;color:var(--muted)}
+.tog{width:52px;height:32px;border-radius:999px;border:0;padding:3px;cursor:pointer;background:#c7c7cc;display:flex;justify-content:flex-start;transition:background .2s}
+.tog[aria-checked=true]{background:#30d158;justify-content:flex-end}
+.tog::after{content:"";width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.psel{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:48px}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:inline-block;user-select:all}
+.hintbox{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--muted);margin-top:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:fit-content;max-width:90%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.day{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.day[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rlist li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rlist .t{flex:1 1 180px}.rlist .t b{display:block}.rlist .t span{font-size:13px;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ffd60a;color:#1c1c1e;white-space:nowrap}
+.mini{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.mini[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.popt{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.popt .lab{flex:1;font-weight:700}
+.popt .n{font-size:13px;color:var(--muted);white-space:nowrap}
+.opts{display:grid;gap:8px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:grid;align-items:end;justify-items:center}
+.sheet-in{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom))}
+.sheet-in h2{margin:0 0 12px}
+#cropRatio button{flex:1 1 70px}
+.cropbox{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.cropbox canvas{display:block;width:100%;height:auto}
+.crect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.crect .hdl{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--c);cursor:nwse-resize;touch-action:none}
+.bday{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;margin-top:14px;background:light-dark(#fff6d6,#2a2410);border:1px solid light-dark(#f3dc8a,#4a3f1a)}
+.bday b{display:block}.bday span{font-size:13px;color:var(--muted)}
+.bday .big{font-size:30px}
+.bday .grow{flex:1}
+.dm{display:flex;gap:10px}
+.dm select{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:48px}
+input[type=date]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:48px}
+.demo{font-size:13px;color:var(--muted);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,summary:focus-visible,.list li:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.past,.btn,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <p class="brand">Pastille</p>
+  <p class="sub">Les messages de ton groupe, sur la pastille du frigo.</p>
+  <p class="demo" hidden>Démo : les messages restent sur cet appareil et tes potes sont simulés.</p>
+  <div id="mine"></div>
+  <div class="card" id="pastCard">
+    <h2>Ma pastille</h2>
+    <p class="note" style="margin-top:0">Ta pastille peut afficher plusieurs groupes, par exemple ta copine et tes potes. Chaque groupe reste séparé : seule ta pastille les mélange.</p>
+    <div id="pastNew"><div class="actions" style="margin-top:6px"><button class="btn small" type="button" id="pastCreate">Configurer ma pastille</button></div></div>
+    <div id="pastBox" hidden>
+      <label class="l" id="pgL">Groupes affichés</label>
+      <ul class="plist" id="pastGroups" aria-labelledby="pgL"></ul>
+      <p class="note" style="margin:6px 0 0">Touche la pastille de couleur pour changer la couleur du groupe.</p>
+      <label class="l" id="pmL">Quand plusieurs groupes écrivent</label>
+      <div class="seg" id="pastMode" role="group" aria-labelledby="pmL">
+        <button type="button" data-v="recent" aria-pressed="true">Le plus récent</button>
+        <button type="button" data-v="turn" aria-pressed="false">Chacun son tour</button>
+      </div>
+      <p class="note" id="pastModeNote" style="margin:6px 0 0"></p>
+      <label style="display:flex;align-items:center;gap:10px;min-height:48px;margin-top:6px;cursor:pointer"><input type="checkbox" id="pastTag" checked style="width:20px;height:20px;accent-color:var(--c)"> Étiquette et liseré de la couleur du groupe</label>
+      <label class="l" for="pastMain">Prendre le son, la couleur du boîtier et l'écran de repos du groupe</label>
+      <select class="psel" id="pastMain"></select>
+      <label class="l">Code de ta pastille</label>
+      <p style="margin:0 0 4px"><span class="code" id="pastCode">…</span></p>
+      <p class="note" style="margin:0">Dans le programme de la pastille, mets ce code dans « CODE_PASTILLE ». Une petite tape sur la pastille passe au message suivant.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Créer un groupe</h2>
+    <form id="createForm" novalidate>
+      <label class="l" for="gname">Nom du groupe</label>
+      <input type="text" id="gname" maxlength="30" placeholder="La coloc">
+      <label class="l" for="cme">Ton prénom</label>
+      <input type="text" id="cme" maxlength="14" placeholder="Adrien" autocomplete="given-name">
+      <div class="err" id="cerr" role="alert"></div>
+      <div class="actions" style="margin-top:6px"><button class="btn" type="submit">Créer le groupe</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Rejoindre un groupe</h2>
+    <form id="joinForm" novalidate>
+      <label class="l" for="jlink">Lien ou code reçu d'un ami</label>
+      <input type="text" id="jlink" placeholder="https://…/g/abcd2345ef">
+      <div class="err" id="jerr" role="alert"></div>
+      <div class="actions" style="margin-top:6px"><button class="btn ghost" type="submit">Rejoindre</button></div>
+    </form>
+  </div>
+  <div class="hintbox" id="iosHint" hidden>Pour installer l'app sur ton iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ».</div>
+  <div class="actions"><button class="btn ghost" id="installBtn" hidden>Installer l'app</button></div>
+</section>
+
+<section id="group" hidden>
+  <div class="top">
+    <button class="icon" id="back" aria-label="Mes groupes">‹</button>
+    <h1 id="gtitle">Groupe</h1>
+    <button class="btn small" id="invite">Inviter</button>
+  </div>
+  <p class="demo" hidden>Démo : tes potes simulés te répondent quelques secondes après ton message.</p>
+  <div class="pvbar"><span id="pvLabel"><b>Sur ta pastille</b> en ce moment</span><button type="button" class="link" id="pvLive" hidden>Voir la pastille</button></div>
+  <div class="door"><div class="past"><div class="glass"><div class="screen" id="screen"><canvas id="scr" width="1640" height="640" aria-label="Aperçu de la pastille"></canvas><img class="sav" id="scrAv" alt="" hidden><div class="gbox" id="gbox" hidden><img id="scrGif" alt=""><span class="hdl" id="hdl" aria-hidden="true"></span></div></div></div></div></div>
+  <p class="hint" id="pvHint"></p>
+
+  <div class="bday" id="bdayBox" hidden><span class="big" aria-hidden="true">🎂</span><div class="grow"><b id="bdayTitle"></b><span>Écris-lui un petit mot sur la pastille.</span></div><button type="button" class="btn small" id="bdayGo">Lui souhaiter</button></div>
+
+  <div class="tabs" role="tablist" aria-label="Envoyer">
+    <button role="tab" id="t-msg" aria-selected="true" aria-controls="p-msg">Message</button>
+    <button role="tab" id="t-poll" aria-selected="false" aria-controls="p-poll">Sondage</button>
+    <button role="tab" id="t-rem" aria-selected="false" aria-controls="p-rem">Rappel</button>
+  </div>
+
+  <section id="p-msg" role="tabpanel" aria-labelledby="t-msg">
+    <form id="msgForm" novalidate>
+      <label class="l" for="me">Ton prénom</label>
+      <div class="me"><input type="text" id="me" maxlength="14" placeholder="Adrien" autocomplete="given-name"><button type="button" class="mycol" id="myColor"><span class="dot" id="myDot"></span>Ta couleur</button></div>
+      <label class="l" id="avl">Ton icône <span class="note">(devant tes messages)</span></label>
+      <div class="stick" id="avatars" role="group" aria-labelledby="avl"></div>
+      <input type="file" id="avFile" accept="image/*" hidden>
+      <div class="row"><label class="l" for="msg">Message</label><span class="count" id="count">0 / 80</span></div>
+      <input type="text" id="msg" maxlength="80" placeholder="Qui a fini le chocolat ?" enterkeyhint="send">
+      <div class="emos" id="emos"></div>
+      <label class="l" id="gifl">GIF <span class="note">(optionnel)</span></label>
+      <div class="stick" id="stickers" role="group" aria-labelledby="gifl"></div>
+      <input type="file" id="gifFile" accept="image/gif,image/*" hidden>
+      <div class="gifsel" id="gifSel" hidden><img id="gifImg" alt=""><span id="gifInfo"></span><button type="button" class="icon" id="gifX" aria-label="Retirer le GIF">×</button></div>
+      <div class="actions" id="gifAutoRow" hidden style="margin-top:10px"><button type="button" class="btn ghost small" id="gifAuto">Replacer le GIF automatiquement</button></div>
+      <label class="l" id="animl">Animation</label>
+      <div class="seg anims" id="anim" role="group" aria-labelledby="animl"></div>
+      <div id="rainBox" hidden>
+        <label class="l" for="rainEmo">Emoji de la pluie</label>
+        <div class="rainemo"><span class="big" id="rainBig" aria-hidden="true">🎉</span><input type="text" id="rainEmo" maxlength="8" placeholder="Tape un emoji"></div>
+        <p class="note">Ouvre le clavier emoji de ton téléphone : tous les emojis marchent.</p>
+      </div>
+      <label class="l" id="stylel">Style</label>
+      <div class="seg" id="style" role="group" aria-labelledby="stylel">
+        <button type="button" data-v="bubble" aria-pressed="true">Bulle</button>
+        <button type="button" data-v="pixel" aria-pressed="false">Rétro pixel</button>
+      </div>
+      <div class="err" id="merr" role="alert"></div>
+      <div class="actions" style="margin-top:6px"><button class="btn" type="submit" id="send">Envoyer sur la pastille</button></div>
+    </form>
+  </section>
+
+  <section id="p-poll" role="tabpanel" aria-labelledby="t-poll" hidden>
+    <div id="pollNow"></div>
+    <h3>Nouveau sondage</h3>
+    <label class="l" for="pq">Question</label>
+    <input type="text" id="pq" maxlength="60" placeholder="Raclette ce soir ? 🧀">
+    <label class="l">Réponses</label>
+    <div class="opts">
+      <input type="text" id="po0" maxlength="14" value="Oui" aria-label="Réponse 1">
+      <input type="text" id="po1" maxlength="14" value="Non" aria-label="Réponse 2">
+      <input type="text" id="po2" maxlength="14" placeholder="Réponse 3 (optionnelle)" aria-label="Réponse 3">
+    </div>
+    <div class="err" id="perr" role="alert"></div>
+    <div class="actions"><button class="btn" type="button" id="pGo">Lancer le sondage</button></div>
+    <p class="note">Un nouveau sondage ferme le précédent. Il se ferme tout seul après 24 h.</p>
+  </section>
+
+  <section id="p-rem" role="tabpanel" aria-labelledby="t-rem" hidden>
+    <label class="l" for="rText">Texte du rappel</label>
+    <input type="text" id="rText" maxlength="60" placeholder="Sortir les poubelles 🗑️">
+    <label class="l" id="rRepL">Quand</label>
+    <div class="seg" id="rRep" role="group" aria-labelledby="rRepL">
+      <button type="button" data-v="once" aria-pressed="false">Une fois</button>
+      <button type="button" data-v="day" aria-pressed="false">Chaque jour</button>
+      <button type="button" data-v="week" aria-pressed="true">Chaque semaine</button>
+    </div>
+    <div class="days" id="rDays" role="group" aria-label="Jours"></div>
+    <label class="l" for="rTime">Heure</label>
+    <input type="time" id="rTime" value="19:00">
+    <div class="err" id="rerr" role="alert"></div>
+    <div class="actions"><button class="btn" type="button" id="rAdd">Programmer</button></div>
+    <h3>Rappels du groupe</h3>
+    <ul class="rlist" id="rList"></ul>
+    <p class="note">À son heure, le rappel passe devant tout sur la pastille, avec une petite mélodie, jusqu'à ce que quelqu'un touche « C'est fait ».</p>
+  </section>
+
+  <h2>Derniers messages</h2>
+  <ul class="list" id="feed"></ul>
+
+  <div class="card" id="notifBox">
+    <h2 style="font-size:18px">Notifications</h2>
+    <p class="note" id="notifText" style="margin-top:0">Reçois les messages, sondages et rappels du groupe sur ce téléphone.</p>
+    <div class="actions" style="margin-top:6px"><button class="btn small" type="button" id="notifBtn">Activer les notifications</button></div>
+  </div>
+  <details id="settings">
+    <summary>Réglages de la pastille</summary>
+    <label class="l">Couleur du boîtier</label>
+    <div class="body-sw" id="swatches" role="group" aria-label="Couleur du boîtier"></div>
+    <label class="l" id="sndl">Son à l'arrivée d'un message</label>
+    <div class="seg" id="snd" role="group" aria-labelledby="sndl">
+      <button type="button" data-v="off" aria-pressed="false">Coupé</button>
+      <button type="button" data-v="retro" aria-pressed="true">Bip rétro</button>
+      <button type="button" data-v="soft" aria-pressed="false">Doux</button>
+      <button type="button" data-v="ghost" aria-pressed="false">Fantôme</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;cursor:pointer"><input type="checkbox" id="night" style="width:20px;height:20px;accent-color:var(--c)"> Mode nuit : silence de 22 h à 7 h</label>
+    <label class="l" id="whoL">Qui a écrit ?</label>
+    <div class="seg" id="who" role="group" aria-labelledby="whoL">
+      <button type="button" data-v="both" aria-pressed="true">Icône + prénom</button>
+      <button type="button" data-v="icon" aria-pressed="false">Icône seule</button>
+      <button type="button" data-v="name" aria-pressed="false">Prénom seul</button>
+    </div>
+    <h3>Écran de repos</h3>
+    <p class="note" style="margin-top:0">Quand il n'y a rien de neuf : l'heure, la météo et les derniers messages.</p>
+    <label class="l" for="city">Ville pour la météo</label>
+    <input type="text" id="city" maxlength="40" placeholder="Lausanne">
+    <label class="l" id="idleL">Afficher</label>
+    <div class="seg" id="idleShow" role="group" aria-labelledby="idleL">
+      <button type="button" data-v="all" aria-pressed="true">Tout</button>
+      <button type="button" data-v="clock" aria-pressed="false">Heure + météo</button>
+      <button type="button" data-v="msgs" aria-pressed="false">Messages</button>
+    </div>
+    <label class="l" id="cntL">Messages affichés</label>
+    <div class="seg" id="idleCount" role="group" aria-labelledby="cntL">
+      <button type="button" data-v="1" aria-pressed="false">Le dernier</button>
+      <button type="button" data-v="3" aria-pressed="true">Les 3 derniers</button>
+    </div>
+    <label class="l" id="perL">Changement de message</label>
+    <div class="seg" id="idlePer" role="group" aria-labelledby="perL">
+      <button type="button" data-v="6" aria-pressed="false">6 s</button>
+      <button type="button" data-v="10" aria-pressed="true">10 s</button>
+      <button type="button" data-v="20" aria-pressed="false">20 s</button>
+    </div>
+    <label class="l" id="timL">Heure des messages</label>
+    <div class="seg" id="idleTimes" role="group" aria-labelledby="timL">
+      <button type="button" data-v="1" aria-pressed="true">Afficher</button>
+      <button type="button" data-v="0" aria-pressed="false">Masquer</button>
+    </div>
+    <label class="l" id="newL">Un message reste « nouveau » pendant</label>
+    <div class="seg" id="newFor" role="group" aria-labelledby="newL">
+      <button type="button" data-v="30" aria-pressed="false">30 min</button>
+      <button type="button" data-v="60" aria-pressed="true">1 h</button>
+      <button type="button" data-v="180" aria-pressed="false">3 h</button>
+    </div>
+    <h3>Comptes à rebours</h3>
+    <p class="note" style="margin-top:0">Ils s'affichent sur l'écran de repos, entre les messages : « Vacances 🏖️ · 12 jours ».</p>
+    <ul class="rlist" id="cdList" style="margin-top:8px"></ul>
+    <label class="l" for="cdTitle">Titre</label>
+    <input type="text" id="cdTitle" maxlength="40" placeholder="Vacances 🏖️">
+    <label class="l" for="cdDate">Date</label>
+    <input type="date" id="cdDate">
+    <div class="err" id="cdErr" role="alert"></div>
+    <div class="actions" style="margin-top:6px"><button class="btn small" type="button" id="cdAdd">Ajouter le compte à rebours</button></div>
+    <label class="l">Code de ta pastille</label>
+    <p style="margin:0 0 4px"><span class="code" id="gcode">…</span></p>
+    <p class="note" style="margin:0 0 14px">Le programme de la pastille utilise ce code pour afficher ce groupe. Pour en afficher plusieurs, va dans « Ma pastille », sur la page d'accueil. Mets aussi ton prénom dans son réglage « MON_PRENOM » : ta pastille ne te fêtera pas ton propre anniversaire.</p>
+  </details>
+</section>
+
+<div class="sheet" id="colorSheet" hidden role="dialog" aria-modal="true" aria-labelledby="colorTitle">
+  <div class="sheet-in">
+    <h2 id="colorTitle">Choisis ta couleur</h2>
+    <p class="note" style="margin:0 0 12px">Ta bulle aura cette couleur dans ce groupe. Les couleurs grisées sont déjà prises.</p>
+    <label class="l" for="cName" style="margin-top:0">Ton prénom</label>
+    <input type="text" id="cName" maxlength="14" autocomplete="given-name">
+    <label class="l">Couleur</label>
+    <div class="swatches" id="cSw" role="group" aria-label="Ta couleur"></div>
+    <label class="l" id="bdL">Ton anniversaire <span class="note">(optionnel)</span></label>
+    <div class="dm" role="group" aria-labelledby="bdL"><select id="bdD" aria-label="Jour"></select><select id="bdM" aria-label="Mois"></select></div>
+    <p class="note">Ce jour-là, les pastilles des autres te le fêtent, et ils reçoivent un rappel pour t'écrire.</p>
+    <div class="err" id="colErr" role="alert"></div>
+    <div class="actions"><button class="btn" type="button" id="colOk">C'est ma couleur</button><button class="btn ghost" type="button" id="colCancel">Plus tard</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="cropper" hidden role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+  <div class="sheet-in">
+    <h2 id="cropTitle">Rogner</h2>
+    <div class="cropbox" id="cropBox"><canvas id="cropCv"></canvas><div class="crect" id="cropRect"><span class="hdl" id="cropHdl" aria-hidden="true"></span></div></div>
+    <p class="note" style="margin:8px 0 0">Déplace le cadre, tire le rond pour changer sa taille.</p>
+    <div class="seg" id="cropRatio" role="group" aria-label="Format" style="margin-top:12px">
+      <button type="button" data-v="0" aria-pressed="true">Libre</button>
+      <button type="button" data-v="1" aria-pressed="false">Carré</button>
+      <button type="button" data-v="1.7778" aria-pressed="false">Large</button>
+      <button type="button" data-v="2.7" aria-pressed="false">Plein écran</button>
+    </div>
+    <p class="note" id="cropInfo" role="status" style="margin:10px 0 0"></p>
+    <div class="actions"><button class="btn" type="button" id="cropOk">Valider</button><button class="btn ghost" type="button" id="cropCancel">Annuler</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>window.PASTILLE_STICKERS = __STICKERS__;</script>
+<script>
+__GIF_JS__
+</script>
+<script>
+__RENDER_JS__
+</script>
+<!--DEMO_MOCK-->
+<script>
+__APP_JS__
+</script>
+</body>
+</html>
